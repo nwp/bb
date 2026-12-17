@@ -39,6 +39,12 @@ func runAuthStatus(cmd *cobra.Command, _ []string) error {
 		}
 
 		fmt.Fprintf(cmd.OutOrStdout(), "%s\n", rh.Hostname)
+		if rh.Token == "" {
+			fmt.Fprintf(cmd.OutOrStdout(), "  ✗ Credentials unavailable (%s)\n", storeLabel)
+			fmt.Fprintf(cmd.OutOrStdout(), "  Token: unavailable (%s)\n", storeLabel)
+			fmt.Fprintln(cmd.OutOrStdout())
+			continue
+		}
 		fmt.Fprintf(cmd.OutOrStdout(), "  ✓ Logged in as %s\n", user)
 		fmt.Fprintf(cmd.OutOrStdout(), "  Protocol: %s\n", protocol)
 		fmt.Fprintf(cmd.OutOrStdout(), "  Token: %s (%s)\n", maskToken(rh.Token), storeLabel)

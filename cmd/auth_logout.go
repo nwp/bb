@@ -16,7 +16,7 @@ var authLogoutCmd = &cobra.Command{
 var logoutHostname string
 
 func init() {
-	authLogoutCmd.Flags().StringVarP(&logoutHostname, "hostname", "h", "", "Hostname to log out of")
+	authLogoutCmd.Flags().StringVarP(&logoutHostname, "hostname", "H", "", "Hostname to log out of")
 }
 
 func runAuthLogout(cmd *cobra.Command, _ []string) error {

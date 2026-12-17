@@ -30,7 +30,7 @@ var loginFlags struct {
 }
 
 func init() {
-	authLoginCmd.Flags().StringVarP(&loginFlags.hostname, "hostname", "h", "", "Bitbucket Server hostname")
+	authLoginCmd.Flags().StringVarP(&loginFlags.hostname, "hostname", "H", "", "Bitbucket Server hostname")
 	authLoginCmd.Flags().StringVarP(&loginFlags.token, "token", "t", "", "Authentication token")
 	authLoginCmd.Flags().BoolVar(&loginFlags.withToken, "with-token", false, "Read token from stdin")
 	authLoginCmd.Flags().BoolVar(&loginFlags.skipVerify, "skip-verify", false, "Skip API connectivity check")

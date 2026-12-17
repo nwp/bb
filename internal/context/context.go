@@ -135,11 +135,14 @@ func Resolve(opts Options) (*RepoContext, error) {
 		host = mgr.DefaultHost()
 	}
 	if host == nil {
+		if hostname != "" {
+			return nil, fmt.Errorf("not authenticated for host %q; run `bb auth login --hostname %s`", hostname, hostname)
+		}
 		return nil, fmt.Errorf("not authenticated; run `bb auth login`")
 	}
-	if hostname == "" {
-		hostname = host.Hostname
-	}
+	// Use the configured host for API requests. A Git SSH remote commonly
+	// includes Bitbucket's SSH port (7999), which is not an HTTPS REST port.
+	hostname = host.Hostname
 
 	// Cache the resolved context for next time.
 	cwd, _ := currentDir()

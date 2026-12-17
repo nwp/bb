@@ -1,10 +1,15 @@
 package context_test
 
 import (
+	"errors"
+	"sync"
 	"testing"
 
+	"github.com/nwp/bb/internal/cache"
+	"github.com/nwp/bb/internal/config"
 	bbcontext "github.com/nwp/bb/internal/context"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestParseRemoteURL(t *testing.T) {
@@ -117,4 +122,43 @@ func TestParseRemoteURLUnrecognized(t *testing.T) {
 	// Completely invalid URLs should return nil.
 	assert.Nil(t, bbcontext.ParseRemoteURL("not-a-url"))
 	assert.Nil(t, bbcontext.ParseRemoteURL(""))
+}
+
+type testTokenStore struct {
+	mu    sync.Mutex
+	token string
+}
+
+func (s *testTokenStore) Get(string) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.token == "" {
+		return "", errors.New("not found")
+	}
+	return s.token, nil
+}
+
+func (s *testTokenStore) Set(_, token string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.token = token
+	return nil
+}
+
+func (s *testTokenStore) Delete(string) error { return nil }
+
+func TestResolveUsesConfiguredHostForAPIs(t *testing.T) {
+	store := &testTokenStore{}
+	mgr := config.WithDir(t.TempDir(), store)
+	require.NoError(t, mgr.SetHost("git.ellucian.com", "token", "", "https"))
+
+	ctx, err := bbcontext.Resolve(bbcontext.Options{
+		RepoFlag:      "git.ellucian.com:7999/PROJ/repo",
+		ConfigManager: mgr,
+		Cache:         &cache.Cache{Path: t.TempDir() + "/.bb.json"},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "git.ellucian.com", ctx.Hostname)
+	assert.Equal(t, "PROJ", ctx.Project)
+	assert.Equal(t, "repo", ctx.Repo)
 }
